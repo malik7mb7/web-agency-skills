@@ -1,0 +1,40 @@
+{
+  "name": "web-agency-skills",
+  "version": "0.1.0",
+  "description": "Agent skills for web agencies and freelancers: site launch checks, client handover, monthly reports, speed, accessibility and Arabic/RTL QA, plus AGENTS.md templates.",
+  "keywords": [
+    "agent-skills",
+    "skills",
+    "skill-md",
+    "agents-md",
+    "claude-code",
+    "codex",
+    "cursor",
+    "web-agency",
+    "freelancer",
+    "wordpress",
+    "woocommerce",
+    "accessibility",
+    "core-web-vitals",
+    "rtl",
+    "arabic"
+  ],
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "author": "malik7mb7",
+  "homepage": "https://github.com/malik7mb7/web-agency-skills#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/malik7mb7/web-agency-skills.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test",
+    "validate": "node scripts/validate-skills.mjs skills --readme README.md",
+    "validate:skills-ref": "node scripts/run-skills-ref.mjs skills",
+    "readme:check": "node scripts/readme-check.mjs README.md"
+  }
+}

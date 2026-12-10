@@ -1,0 +1,473 @@
+{
+ "lighthouseVersion": "13.8.0",
+ "requestedUrl": "https://web.dev/",
+ "finalDisplayedUrl": "https://web.dev/",
+ "fetchTime": "2026-12-10T19:40:00.765Z",
+ "configSettings": {
+  "formFactor": "mobile"
+ },
+ "categories": {
+  "performance": {
+   "score": 0.37
+  }
+ },
+ "audits": {
+  "first-contentful-paint": {
+   "id": "first-contentful-paint",
+   "title": "First Contentful Paint",
+   "score": 0.04,
+   "scoreDisplayMode": "numeric",
+   "numericValue": 5935.2302,
+   "displayValue": "5.9 s"
+  },
+  "largest-contentful-paint": {
+   "id": "largest-contentful-paint",
+   "title": "Largest Contentful Paint",
+   "score": 0.02,
+   "scoreDisplayMode": "numeric",
+   "numericValue": 8382.969400000002,
+   "displayValue": "8.4 s"
+  },
+  "speed-index": {
+   "id": "speed-index",
+   "title": "Speed Index",
+   "score": 0.27,
+   "scoreDisplayMode": "numeric",
+   "numericValue": 7425.357072828305,
+   "displayValue": "7.4 s"
+  },
+  "screenshot-thumbnails": {
+   "id": "screenshot-thumbnails",
+   "title": "Screenshot Thumbnails",
+   "score": 1,
+   "scoreDisplayMode": "informative"
+  },
+  "final-screenshot": {
+   "id": "final-screenshot",
+   "title": "Final Screenshot",
+   "score": 1,
+   "scoreDisplayMode": "informative"
+  },
+  "total-blocking-time": {
+   "id": "total-blocking-time",
+   "title": "Total Blocking Time",
+   "score": 0.28,
+   "scoreDisplayMode": "numeric",
+   "numericValue": 973.4562000000005,
+   "displayValue": "970 ms"
+  },
+  "max-potential-fid": {
+   "id": "max-potential-fid",
+   "title": "Max Potential First Input Delay",
+   "score": 0.16,
+   "scoreDisplayMode": "numeric",
+   "numericValue": 412,
+   "displayValue": "410 ms"
+  },
+  "cumulative-layout-shift": {
+   "id": "cumulative-layout-shift",
+   "title": "Cumulative Layout Shift",
+   "score": 1,
+   "scoreDisplayMode": "numeric",
+   "numericValue": 0.0001240917942001397,
+   "displayValue": "0"
+  },
+  "server-response-time": {
+   "id": "server-response-time",
+   "title": "Initial server response time was short",
+   "score": 1,
+   "scoreDisplayMode": "metricSavings",
+   "numericValue": 551,
+   "displayValue": "Root document took 550 ms",
+   "metricSavings": {
+    "FCP": 450,
+    "LCP": 450
+   },
+   "details": {
+    "overallSavingsMs": 451
+   }
+  },
+  "interactive": {
+   "id": "interactive",
+   "title": "Time to Interactive",
+   "score": 0,
+   "scoreDisplayMode": "numeric",
+   "numericValue": 27170.303179999995,
+   "displayValue": "27.2 s"
+  },
+  "user-timings": {
+   "id": "user-timings",
+   "title": "User Timing marks and measures",
+   "score": 1,
+   "scoreDisplayMode": "informative",
+   "displayValue": "6 user timings"
+  },
+  "redirects": {
+   "id": "redirects",
+   "title": "Avoid multiple page redirects",
+   "score": 1,
+   "scoreDisplayMode": "metricSavings",
+   "numericValue": 0,
+   "displayValue": "",
+   "metricSavings": {
+    "LCP": 0,
+    "FCP": 0
+   },
+   "details": {
+    "overallSavingsMs": 0
+   }
+  },
+  "mainthread-work-breakdown": {
+   "id": "mainthread-work-breakdown",
+   "title": "Minimize main-thread work",
+   "score": 0,
+   "scoreDisplayMode": "metricSavings",
+   "numericValue": 6316.531999999801,
+   "displayValue": "6.3 s",
+   "metricSavings": {
+    "TBT": 950
+   }
+  },
+  "bootup-time": {
+   "id": "bootup-time",
+   "title": "Reduce JavaScript execution time",
+   "score": 0,
+   "scoreDisplayMode": "metricSavings",
+   "numericValue": 3486.668000000004,
+   "displayValue": "3.5 s",
+   "metricSavings": {
+    "TBT": 1100
+   }
+  },
+  "diagnostics": {
+   "id": "diagnostics",
+   "title": "Diagnostics",
+   "score": 1,
+   "scoreDisplayMode": "informative"
+  },
+  "network-requests": {
+   "id": "network-requests",
+   "title": "Network Requests",
+   "score": 1,
+   "scoreDisplayMode": "informative"
+  },
+  "network-rtt": {
+   "id": "network-rtt",
+   "title": "Network Round Trip Times",
+   "score": 1,
+   "scoreDisplayMode": "informative",
+   "numericValue": 61.074999999999996,
+   "displayValue": "60 ms"
+  },
+  "network-server-latency": {
+   "id": "network-server-latency",
+   "title": "Server Backend Latencies",
+   "score": 1,
+   "scoreDisplayMode": "informative",
+   "numericValue": 573.735,
+   "displayValue": "570 ms"
+  },
+  "main-thread-tasks": {
+   "id": "main-thread-tasks",
+   "title": "Tasks",
+   "score": 1,
+   "scoreDisplayMode": "informative"
+  },
+  "metrics": {
+   "id": "metrics",
+   "title": "Metrics",
+   "score": 1,
+   "scoreDisplayMode": "informative",
+   "numericValue": 27170
+  },
+  "resource-summary": {
+   "id": "resource-summary",
+   "title": "Resources Summary",
+   "score": 1,
+   "scoreDisplayMode": "informative"
+  },
+  "layout-shifts": {
+   "id": "layout-shifts",
+   "title": "Avoid large layout shifts",
+   "score": 1,
+   "scoreDisplayMode": "informative",
+   "displayValue": "1 layout shift found",
+   "metricSavings": {
+    "CLS": 0
+   }
+  },
+  "long-tasks": {
+   "id": "long-tasks",
+   "title": "Avoid long main-thread tasks",
+   "score": 1,
+   "scoreDisplayMode": "informative",
+   "displayValue": "20 long tasks found",
+   "metricSavings": {
+    "TBT": 950
+   }
+  },
+  "non-composited-animations": {
+   "id": "non-composited-animations",
+   "title": "Avoid non-composited animations",
+   "score": null,
+   "scoreDisplayMode": "notApplicable",
+   "metricSavings": {
+    "CLS": 0
+   }
+  },
+  "unsized-images": {
+   "id": "unsized-images",
+   "title": "Image elements do not have explicit `width` and `height`",
+   "score": 0.5,
+   "scoreDisplayMode": "metricSavings",
+   "metricSavings": {
+    "CLS": 0
+   }
+  },
+  "script-treemap-data": {
+   "id": "script-treemap-data",
+   "title": "Script Treemap Data",
+   "score": 1,
+   "scoreDisplayMode": "informative"
+  },
+  "total-byte-weight": {
+   "id": "total-byte-weight",
+   "title": "Avoid enormous network payloads",
+   "score": 0.5,
+   "scoreDisplayMode": "metricSavings",
+   "numericValue": 6306371,
+   "displayValue": "Total size was 6,159 KiB"
+  },
+  "unminified-css": {
+   "id": "unminified-css",
+   "title": "Minify CSS",
+   "score": 1,
+   "scoreDisplayMode": "metricSavings",
+   "numericValue": 0,
+   "displayValue": "",
+   "metricSavings": {
+    "FCP": 0,
+    "LCP": 0
+   },
+   "details": {
+    "overallSavingsMs": 0
+   }
+  },
+  "unminified-javascript": {
+   "id": "unminified-javascript",
+   "title": "Minify JavaScript",
+   "score": 0,
+   "scoreDisplayMode": "metricSavings",
+   "numericValue": 300,
+   "displayValue": "Est savings of 77 KiB",
+   "metricSavings": {
+    "FCP": 450,
+    "LCP": 300
+   },
+   "details": {
+    "overallSavingsMs": 300
+   }
+  },
+  "unused-css-rules": {
+   "id": "unused-css-rules",
+   "title": "Reduce unused CSS",
+   "score": 0,
+   "scoreDisplayMode": "metricSavings",
+   "numericValue": 1510,
+   "displayValue": "Est savings of 367 KiB",
+   "metricSavings": {
+    "FCP": 1650,
+    "LCP": 1500
+   },
+   "details": {
+    "overallSavingsMs": 1510
+   }
+  },
+  "unused-javascript": {
+   "id": "unused-javascript",
+   "title": "Reduce unused JavaScript",
+   "score": 0,
+   "scoreDisplayMode": "metricSavings",
+   "numericValue": 600,
+   "displayValue": "Est savings of 334 KiB",
+   "metricSavings": {
+    "FCP": 600,
+    "LCP": 600
+   },
+   "details": {
+    "overallSavingsMs": 600
+   }
+  },
+  "bf-cache": {
+   "id": "bf-cache",
+   "title": "Page didn't prevent back/forward cache restoration",
+   "score": 1,
+   "scoreDisplayMode": "binary"
+  },
+  "cache-insight": {
+   "id": "cache-insight",
+   "title": "Use efficient cache lifetimes",
+   "score": 0.5,
+   "scoreDisplayMode": "metricSavings",
+   "numericValue": 284.8999999999999,
+   "displayValue": "Est savings of 0 KiB",
+   "metricSavings": {
+    "FCP": 0,
+    "LCP": 0
+   }
+  },
+  "cls-culprits-insight": {
+   "id": "cls-culprits-insight",
+   "title": "Layout shift culprits",
+   "score": 1,
+   "scoreDisplayMode": "informative",
+   "metricSavings": {
+    "CLS": 0
+   }
+  },
+  "document-latency-insight": {
+   "id": "document-latency-insight",
+   "title": "Document request latency",
+   "score": 0.5,
+   "scoreDisplayMode": "metricSavings",
+   "numericValue": 0,
+   "displayValue": "Est savings of 88 KiB",
+   "metricSavings": {
+    "FCP": 0,
+    "LCP": 0
+   }
+  },
+  "dom-size-insight": {
+   "id": "dom-size-insight",
+   "title": "Optimize DOM size",
+   "score": 1,
+   "scoreDisplayMode": "informative",
+   "numericValue": 844,
+   "metricSavings": {
+    "INP": 0
+   }
+  },
+  "duplicated-javascript-insight": {
+   "id": "duplicated-javascript-insight",
+   "title": "Duplicated JavaScript",
+   "score": 1,
+   "scoreDisplayMode": "metricSavings",
+   "numericValue": 0,
+   "metricSavings": {
+    "FCP": 0,
+    "LCP": 0
+   }
+  },
+  "font-display-insight": {
+   "id": "font-display-insight",
+   "title": "Font display",
+   "score": 0,
+   "scoreDisplayMode": "metricSavings",
+   "numericValue": 255,
+   "displayValue": "Est savings of 260 ms",
+   "metricSavings": {
+    "FCP": 250,
+    "INP": 0
+   }
+  },
+  "forced-reflow-insight": {
+   "id": "forced-reflow-insight",
+   "title": "Forced reflow",
+   "score": 1,
+   "scoreDisplayMode": "numeric"
+  },
+  "image-delivery-insight": {
+   "id": "image-delivery-insight",
+   "title": "Improve image delivery",
+   "score": 0.5,
+   "scoreDisplayMode": "metricSavings",
+   "numericValue": 39621,
+   "displayValue": "Est savings of 39 KiB",
+   "metricSavings": {
+    "FCP": 0,
+    "LCP": 0
+   }
+  },
+  "inp-breakdown-insight": {
+   "id": "inp-breakdown-insight",
+   "title": "INP breakdown",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "lcp-breakdown-insight": {
+   "id": "lcp-breakdown-insight",
+   "title": "LCP breakdown",
+   "score": 1,
+   "scoreDisplayMode": "informative",
+   "metricSavings": {
+    "LCP": 0
+   }
+  },
+  "lcp-discovery-insight": {
+   "id": "lcp-discovery-insight",
+   "title": "LCP request discovery",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "legacy-javascript-insight": {
+   "id": "legacy-javascript-insight",
+   "title": "Legacy JavaScript",
+   "score": 0,
+   "scoreDisplayMode": "metricSavings",
+   "numericValue": 50518,
+   "displayValue": "Est savings of 49 KiB",
+   "metricSavings": {
+    "FCP": 300,
+    "LCP": 150
+   }
+  },
+  "modern-http-insight": {
+   "id": "modern-http-insight",
+   "title": "Modern HTTP",
+   "score": 1,
+   "scoreDisplayMode": "metricSavings",
+   "numericValue": 0,
+   "metricSavings": {
+    "FCP": 0,
+    "LCP": 0
+   }
+  },
+  "network-dependency-tree-insight": {
+   "id": "network-dependency-tree-insight",
+   "title": "Network dependency tree",
+   "score": 0,
+   "scoreDisplayMode": "numeric",
+   "metricSavings": {
+    "LCP": 0
+   }
+  },
+  "render-blocking-insight": {
+   "id": "render-blocking-insight",
+   "title": "Render-blocking requests",
+   "score": 0,
+   "scoreDisplayMode": "metricSavings",
+   "numericValue": 3791,
+   "displayValue": "Est savings of 3,790 ms",
+   "metricSavings": {
+    "FCP": 3800,
+    "LCP": 3800
+   }
+  },
+  "third-parties-insight": {
+   "id": "third-parties-insight",
+   "title": "3rd parties",
+   "score": null,
+   "scoreDisplayMode": "error"
+  },
+  "viewport-insight": {
+   "id": "viewport-insight",
+   "title": "Optimize viewport for mobile",
+   "score": 1,
+   "scoreDisplayMode": "numeric",
+   "numericValue": 0,
+   "metricSavings": {
+    "INP": 0
+   }
+  }
+ }
+}
