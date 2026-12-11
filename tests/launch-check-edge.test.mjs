@@ -223,3 +223,43 @@ test("more than ten redirects is reported as unreachable (exit 2)", async () => 
   assert.equal(code, 2);
   assert.match(lines.join("\n"), /more than 10 redirects/);
 });
+
+test("redirects of the robots, sitemap, icon and 404 requests are not followed to another host", async () => {
+  const seen = [];
+  const away = (path) => ({ status: 302, headers: { location: `http://169.254.169.254${path}` } });
+  const routes = fakeFetch({
+    "https://site.test/": { body: PAGE("").replace('<link rel="icon" href="/favicon.svg">', "") },
+    "http://site.test/": away("/http"),
+    "https://site.test/robots.txt": away("/robots"),
+    "https://site.test/sitemap.xml": away("/sitemap"),
+    "https://site.test/favicon.ico": away("/icon"),
+    "https://site.test/nope": away("/nope"),
+  });
+  const fetch = (url) => { seen.push(url); return routes(url); };
+  const r = byId((await runChecks("https://site.test/", { fetch, tls: okTls, missingPath: "/nope" })).results);
+  assert.deepEqual([...new Set(seen.map((u) => new URL(u).host))], ["site.test"]);
+  for (const id of ["robots-txt", "not-found", "https-redirect"]) {
+    assert.equal(r[id].result, "MANUAL", id);
+    assert.match(r[id].evidence, /redirects to another host: http:\/\/169\.254\.169\.254\//, id);
+  }
+  assert.equal(r.favicon.result, "WARN");
+});
+
+test("a gzipped sitemap is read", async () => {
+  const { gzipSync } = await import("node:zlib");
+  const xml = '<?xml version="1.0"?><urlset><url><loc>https://site.test/</loc></url></urlset>';
+  const fetch = fakeFetch({
+    "https://site.test/": { body: PAGE("") },
+    "https://site.test/robots.txt": { body: "User-agent: *\nDisallow:\nSitemap: https://site.test/sitemap.xml.gz\n", headers: { "content-type": "text/plain" } },
+    "https://site.test/sitemap.xml.gz": () => new Response(gzipSync(xml), { headers: { "content-type": "application/x-gzip" } }),
+  });
+  const r = byId((await runChecks("https://site.test/", { fetch, tls: okTls, missingPath: "/nope" })).results);
+  assert.equal(r.sitemap.result, "PASS", r.sitemap.evidence);
+  assert.equal(r.sitemap.evidence, "https://site.test/sitemap.xml.gz");
+});
+
+test("a googlebot noindex meta tag fails the indexable check", () => {
+  const r = byId(analyzeHtml(PAGE('<meta name="googlebot" content="noindex">'), "https://site.test/"));
+  assert.equal(r["meta-robots"].result, "FAIL");
+  assert.match(r["meta-robots"].evidence, /googlebot/);
+});

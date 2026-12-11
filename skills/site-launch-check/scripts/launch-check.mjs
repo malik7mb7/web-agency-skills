@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 // launch-check: automated pre-launch checks for one website URL.
-// Zero dependencies. Node.js 22+. Makes a few GET requests to the site (and to the hosts it
-// redirects to) plus one TLS connection, and nothing else.
+// Zero dependencies. Node.js 22+. Makes a few GET requests to the site plus one TLS connection,
+// and nothing else. Only the redirects of the start URL may lead to another host (they decide the
+// final address); the other requests stop when a redirect leaves the start or final host.
 //
 // Usage: node launch-check.mjs <url> [--json] [--timeout 15000]
 // Exit codes: 0 no failures, 1 at least one FAIL, 2 bad input or the site could not be reached.
 
 import { connect } from "node:tls";
+import { gunzipSync } from "node:zlib";
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -143,9 +145,12 @@ export function analyzeHtml(html, pageUrl) {
       n > 160 ? "Shorten the meta description to 160 characters or fewer." : "Lengthen the meta description to at least 50 characters.");
   }
 
-  const robots = metaContent(metas, "name", "robots");
-  const noindex = hasNoindex(robots);
-  add("meta-robots", "Page can be indexed", noindex ? "FAIL" : "PASS", robots ? `<meta name="robots" content="${robots}">` : "no robots meta tag (indexable)",
+  // Google also obeys a tag for its own crawler; tags for other named crawlers are not read.
+  const robotsTags = ["robots", "googlebot"].map((name) => [name, metaContent(metas, "name", name)]).filter(([, v]) => v !== null);
+  const blocking = robotsTags.find(([, v]) => hasNoindex(v));
+  const noindex = Boolean(blocking);
+  const shown = blocking ?? robotsTags[0];
+  add("meta-robots", "Page can be indexed", noindex ? "FAIL" : "PASS", shown ? `<meta name="${shown[0]}" content="${shown[1]}">` : "no robots meta tag (indexable)",
     "Remove noindex from the robots meta tag. On WordPress, untick Settings > Reading > Discourage search engines.");
 
   const h1s = innerTexts(clean, "h1");
@@ -259,8 +264,19 @@ async function request(fetchImpl, url, timeout) {
   });
 }
 
-/** Follow redirects by hand so every hop is visible. */
-export async function follow(fetchImpl, url, timeout) {
+/** A redirect that would leave the site; it is not followed. */
+export class OffSiteRedirect extends Error {
+  constructor(target) {
+    super(`redirects to another host: ${target} (not followed)`);
+    this.target = target;
+  }
+}
+
+/**
+ * Follow redirects by hand so every hop is visible.
+ * With `allowedHosts`, a redirect to any other host is not requested: OffSiteRedirect is thrown.
+ */
+export async function follow(fetchImpl, url, timeout, allowedHosts = null) {
   const chain = [];
   let current = url;
   for (let i = 0; i <= MAX_HOPS; i++) {
@@ -269,7 +285,9 @@ export async function follow(fetchImpl, url, timeout) {
     const location = res.headers.get("location");
     if (res.status >= 300 && res.status < 400 && location) {
       await res.body?.cancel();
-      current = new URL(location, current).href;
+      const next = new URL(location, current);
+      if (allowedHosts && !allowedHosts.has(next.host)) throw new OffSiteRedirect(next.href);
+      current = next.href;
       continue;
     }
     return { chain, response: res, finalUrl: current };
@@ -304,7 +322,7 @@ export function isCertError(err) {
   return CERT_ERROR.test(parts);
 }
 
-/** Read a response body as text, up to max bytes. */
+/** Read a response body as text, up to max bytes. A gzipped body (a .xml.gz sitemap) is unpacked. */
 export async function readText(res, max = MAX_BODY_BYTES) {
   if (!res.body) return "";
   const reader = res.body.getReader();
@@ -317,7 +335,13 @@ export async function readText(res, max = MAX_BODY_BYTES) {
     size += value.byteLength;
     if (size >= max) { await reader.cancel(); break; }
   }
-  return Buffer.concat(chunks.map((c) => Buffer.from(c))).subarray(0, max).toString("utf8");
+  const bytes = Buffer.concat(chunks.map((c) => Buffer.from(c))).subarray(0, max);
+  if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
+    try {
+      return gunzipSync(bytes, { maxOutputLength: max }).toString("utf8");
+    } catch { /* not complete gzip data: read it as it is */ }
+  }
+  return bytes.toString("utf8");
 }
 
 /**
@@ -374,8 +398,16 @@ export async function runChecks(input, options = {}) {
   // 2. HTTP to HTTPS.
   const httpUrl = new URL(start.href);
   httpUrl.protocol = "http:";
+  // The site's own hosts: requests below never follow a redirect anywhere else.
+  // Adding or removing "www." counts as the same site, as do the hosts the start URL redirected through.
+  const ownHosts = new Set();
+  for (const h of [start.host, finalUrl.host, httpUrl.host, ...main.chain.map((c) => new URL(c.url).host)]) {
+    ownHosts.add(h);
+    ownHosts.add(h.startsWith("www.") ? h.slice(4) : `www.${h}`);
+  }
+  const offSite = (err) => err instanceof OffSiteRedirect;
   try {
-    const plain = await follow(fetchImpl, httpUrl.href, timeout);
+    const plain = await follow(fetchImpl, httpUrl.href, timeout, ownHosts);
     await plain.response.body?.cancel();
     const first = plain.chain[0];
     const endsHttps = plain.finalUrl.startsWith("https://");
@@ -388,8 +420,13 @@ export async function runChecks(input, options = {}) {
     add("redirect-hops", "Short redirect chain", hops <= 2 ? "PASS" : "WARN", `${hops} redirect(s) from ${httpUrl.href}`,
       "Redirect http:// and the non-canonical host straight to the final URL in one hop.");
   } catch (err) {
-    add("https-redirect", "HTTP redirects to HTTPS", "MANUAL", `could not open ${httpUrl.href}: ${err.message}`,
-      "Port 80 may be closed. Confirm by hand that http:// URLs reach the site.");
+    if (offSite(err)) {
+      add("https-redirect", "HTTP redirects to HTTPS", "MANUAL", `${httpUrl.href} ${err.message}`,
+        "Check by hand where http:// URLs lead. They should redirect to https:// on the same site.");
+    } else {
+      add("https-redirect", "HTTP redirects to HTTPS", "MANUAL", `could not open ${httpUrl.href}: ${err.message}`,
+        "Port 80 may be closed. Confirm by hand that http:// URLs reach the site.");
+    }
   }
 
   // 3. HTTPS details.
@@ -412,7 +449,7 @@ export async function runChecks(input, options = {}) {
     for (const r of analyzeHtml(html, finalUrl.href)) {
       if (r.id === "favicon" && r.result !== "PASS") {
         // Browsers also ask for /favicon.ico when the page has no icon link.
-        const ico = await follow(fetchImpl, new URL("/favicon.ico", finalUrl).href, timeout).catch(() => null);
+        const ico = await follow(fetchImpl, new URL("/favicon.ico", finalUrl).href, timeout, ownHosts).catch(() => null);
         await ico?.response.body?.cancel().catch(() => {});
         if (ico?.response.status === 200) { add("favicon", "Favicon", "PASS", "/favicon.ico (200)"); continue; }
         r.evidence = "no icon link in the page and /favicon.ico is missing";
@@ -427,7 +464,7 @@ export async function runChecks(input, options = {}) {
   // 6. robots.txt and sitemap.
   let robots = { blocksAll: false, sitemaps: [] };
   try {
-    const robotsRes = await follow(fetchImpl, new URL("/robots.txt", finalUrl).href, timeout);
+    const robotsRes = await follow(fetchImpl, new URL("/robots.txt", finalUrl).href, timeout, ownHosts);
     if (robotsRes.response.status === 200) {
       robots = analyzeRobots(await readText(robotsRes.response));
       add("robots-txt", "robots.txt allows crawling", robots.blocksAll ? "FAIL" : "PASS",
@@ -439,13 +476,17 @@ export async function runChecks(input, options = {}) {
         "Add a robots.txt that allows crawling and lists the sitemap.");
     }
   } catch (err) {
-    add("robots-txt", "robots.txt allows crawling", "WARN", `robots.txt could not be read: ${err.message}`,
-      "Add a robots.txt that allows crawling and lists the sitemap.");
+    if (offSite(err)) {
+      add("robots-txt", "robots.txt allows crawling", "MANUAL", `robots.txt ${err.message}`,
+        "Open /robots.txt by hand. It should be served by the site itself.");
+    } else {
+      add("robots-txt", "robots.txt allows crawling", "WARN", `robots.txt could not be read: ${err.message}`,
+        "Add a robots.txt that allows crawling and lists the sitemap.");
+    }
   }
 
   // Only fetch sitemaps on the site's own hosts: robots.txt is written by the site, and the
   // script must not be pointed at other machines by it.
-  const ownHosts = new Set([start.host, finalUrl.host]);
   const listed = [];
   const otherHostSitemaps = [];
   for (const s of robots.sitemaps) {
@@ -458,11 +499,14 @@ export async function runChecks(input, options = {}) {
   let sitemap = null;
   for (const url of [...new Set(candidates)]) {
     try {
-      const res = await follow(fetchImpl, url, timeout);
+      const res = await follow(fetchImpl, url, timeout, ownHosts);
       if (res.response.status !== 200) { await res.response.body?.cancel().catch(() => {}); continue; }
       const xml = await readText(res.response);
       if (/<(urlset|sitemapindex)\b/i.test(xml)) { sitemap = { url, xml }; break; }
-    } catch { /* try the next candidate */ }
+    } catch (err) {
+      if (offSite(err)) otherHostSitemaps.push(err.target);
+      /* try the next candidate */
+    }
   }
   if (!sitemap && otherHostSitemaps.length) {
     add("sitemap", "XML sitemap", "MANUAL", `robots.txt lists a sitemap on another host (not fetched): ${otherHostSitemaps.slice(0, 3).join(", ")}`,
@@ -480,7 +524,7 @@ export async function runChecks(input, options = {}) {
   // 7. Missing pages answer 404 (after any redirect, such as adding a trailing slash).
   const missing = new URL(options.missingPath ?? `/launch-check-${Math.random().toString(36).slice(2, 10)}-missing`, finalUrl).href;
   try {
-    const nf = await follow(fetchImpl, missing, timeout);
+    const nf = await follow(fetchImpl, missing, timeout, ownHosts);
     await nf.response.body?.cancel().catch(() => {});
     const nfStatus = nf.response.status;
     const endsHome = new URL(nf.finalUrl).pathname === "/" && new URL(missing).pathname !== "/";
@@ -492,7 +536,8 @@ export async function runChecks(input, options = {}) {
         nfStatus === 200 ? "Missing pages answer 200 (soft 404). Make the server return 404 with a helpful page." :
           "Missing pages should answer 404 with a helpful page.");
   } catch (err) {
-    add("not-found", "Missing pages return 404", "MANUAL", `could not open ${missing}: ${err.message}`, "Open a made-up URL by hand and check it answers 404.");
+    add("not-found", "Missing pages return 404", "MANUAL", offSite(err) ? `${missing} ${err.message}` : `could not open ${missing}: ${err.message}`,
+      "Open a made-up URL by hand and check it answers 404.");
   }
 
   return { url: start.href, finalUrl: finalUrl.href, results };

@@ -21,7 +21,7 @@
 ## Plain text (title, meta, SMS, JSON)
 
 ```js
-const FSI = "⁨", PDI = "⁩";
+const FSI = "\u2068", PDI = "\u2069"; // first strong isolate, pop directional isolate
 const title = `طلبك ${FSI}#WC-10482${PDI} في الطريق`;
 ```
 

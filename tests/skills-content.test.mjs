@@ -94,7 +94,9 @@ test("every Intl output quoted in the RTL rules is what Intl returns", () => {
     assert.ok(rules.includes(out), `${locale} gives ${out}`);
   }
   const jod = new Intl.NumberFormat("ar-JO", { style: "currency", currency: "JOD" }).format(12.5);
-  assert.ok(rules.includes(`\`${jod}\``), `JOD gives ${JSON.stringify(jod)}`);
+  // Written as a JavaScript string with \u escapes, so the invisible marks can be seen.
+  const escaped = JSON.stringify(jod).replace(/[\u200F\u00A0]/g, (c) => `\\u${c.codePointAt(0).toString(16).toUpperCase().padStart(4, "0")}`);
+  assert.ok(rules.includes(`\`${escaped}\``), `JOD gives ${escaped}`);
   const day = new Date("2026-12-10");
   const long = (locale) => new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(day);
   assert.ok(rules.includes(`«${long("ar-JO")}»`));
@@ -176,4 +178,18 @@ test("the PageSpeed Insights command adds the key only when it is set", () => {
   const skill = read("skills/speed-check/SKILL.md");
   assert.ok(skill.includes("${PSI_KEY:+&key=$PSI_KEY}"));
   assert.doesNotMatch(skill, /&key=\$PSI_KEY"/);
+});
+
+test("no file holds invisible direction or format characters; they are written as \\u escapes", () => {
+  const invisible = /[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/;
+  const files = ["skills", "scripts", "tests"].flatMap((d) => walk(d)).filter((p) => /\.(md|mjs|json|txt)$/.test(p));
+  files.push("README.md", "CHANGELOG.md");
+  for (const p of files) assert.doesNotMatch(read(p), invisible, p);
+});
+
+test("every SKILL.md has the version of package.json", () => {
+  const { version } = JSON.parse(read("package.json"));
+  for (const p of walk("skills").filter((f) => f.endsWith("/SKILL.md"))) {
+    assert.match(read(p), new RegExp(`^  version: "${version.replaceAll(".", "\\.")}"$`, "m"), p);
+  }
 });

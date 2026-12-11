@@ -23,7 +23,7 @@ Ask for anything missing before you start:
 
 ## Step 1: run the automated checks
 
-Run the bundled script. Its path is relative to the folder that holds this SKILL.md, not to the user's project, so give the full path (for example `.claude/skills/site-launch-check/scripts/launch-check.mjs` or `.agents/skills/site-launch-check/scripts/launch-check.mjs`). It needs only Node.js 22+ and makes a few GET requests to the site and the hosts it redirects to:
+Run the bundled script. Its path is relative to the folder that holds this SKILL.md, not to the user's project, so give the full path (for example `.claude/skills/site-launch-check/scripts/launch-check.mjs` or `.agents/skills/site-launch-check/scripts/launch-check.mjs`). It needs only Node.js 22+ and makes a few GET requests to the site. Only the redirects of the given address may lead to another host; the other requests stop at a redirect to another host and report it as MANUAL:
 
 ```sh
 node <skill folder>/scripts/launch-check.mjs https://example.com
@@ -33,8 +33,8 @@ Add `--json` for machine-readable output. The script exits with code 1 when any 
 
 - HTTP to HTTPS redirect, number of redirect hops, final status 200
 - HSTS header, TLS certificate days left
-- `X-Robots-Tag` header, `<meta name="robots">`, robots.txt `Disallow: /`
-- sitemap reachable (from robots.txt, `/sitemap.xml`, `/sitemap_index.xml` or `/wp-sitemap.xml`)
+- `X-Robots-Tag` header, `<meta name="robots">` and `<meta name="googlebot">` (tags for other named crawlers are not read), robots.txt `Disallow: /`
+- sitemap reachable (from robots.txt, `/sitemap.xml`, `/sitemap_index.xml` or `/wp-sitemap.xml`; a gzipped `.xml.gz` sitemap is unpacked)
 - a random missing URL returns 404 (not 200 or a redirect to the home page)
 - `<html lang>`, `<title>` length, meta description length, one `<h1>`, canonical URL, Open Graph title and image, favicon, viewport
 - mixed content (`http://` scripts, styles, images or frames on an HTTPS page)

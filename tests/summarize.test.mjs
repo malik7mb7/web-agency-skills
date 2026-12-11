@@ -139,7 +139,7 @@ test("a Lighthouse runtime error is shown above the numbers", () => {
 
 test("reads report files saved as UTF-8 with BOM or as UTF-16LE (PowerShell >)", () => {
   const text = JSON.stringify({ a: "é" });
-  assert.equal(decodeJson(Buffer.from("﻿" + text, "utf8")), text);
+  assert.equal(decodeJson(Buffer.from("\uFEFF" + text, "utf8")), text);
   assert.equal(decodeJson(Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(text, "utf16le")])), text);
   assert.equal(decodeJson(Buffer.from(text, "utf8")), text);
   const dir = mkdtempSync(join(tmpdir(), "summarize-"));

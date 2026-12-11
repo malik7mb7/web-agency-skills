@@ -35,7 +35,7 @@ function unquote(raw, where) {
  * top-level "key: value" lines and one level of "  key: value" under a key with no value.
  */
 export function parseFrontmatter(text) {
-  const src = text.replace(/^﻿/, "");
+  const src = text.replace(/^\uFEFF/, "");
   const lines = src.split(/\r?\n/);
   if (lines[0] !== "---") throw new Error('SKILL.md must start with a "---" line');
   const end = lines.indexOf("---", 1);
