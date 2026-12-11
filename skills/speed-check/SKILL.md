@@ -19,10 +19,10 @@ Use one of these, in this order of preference:
 1. **PageSpeed Insights API** (real-visitor field data plus a Lighthouse lab run):
 
    ```sh
-   curl -s "https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=https%3A%2F%2Fexample.com%2F&strategy=mobile&category=performance&key=$PSI_KEY" -o psi.json
+   curl -s "https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=https%3A%2F%2Fexample.com%2F&strategy=mobile&category=performance${PSI_KEY:+&key=$PSI_KEY}" -o psi.json
    ```
 
-   Without `&key=...` the shared quota often answers `429 Quota exceeded`. A free key comes from the Google Cloud console (enable "PageSpeed Insights API"). Keep the key in an environment variable, never in a file you commit.
+   The `${PSI_KEY:+...}` part adds the key only when `PSI_KEY` is set. Without a key the shared quota often answers `429 Quota exceeded`. A free key comes from the Google Cloud console (enable "PageSpeed Insights API"). Keep the key in an environment variable, never in a file you commit.
 
 2. **Lighthouse locally** (lab only, needs Chrome):
 
@@ -34,10 +34,10 @@ Use one of these, in this order of preference:
 
 3. **What the user pastes** (screenshot numbers or a report). Do not invent missing values.
 
-Then summarize the file with the bundled script:
+Then summarize the file with the bundled script. Its path is relative to the folder that holds this SKILL.md, not to the user's project (for example `.claude/skills/speed-check/scripts/summarize.mjs`):
 
 ```sh
-node scripts/summarize.mjs psi.json        # or lh.json
+node <skill folder>/scripts/summarize.mjs psi.json        # or lh.json
 ```
 
 It prints field metrics with ratings (when present), lab metrics, and the failing audits with the largest estimated savings.

@@ -17,7 +17,8 @@ Update a client's WordPress site without breaking it, and leave a log the client
 - **No backup, no update.** A backup that was not checked does not count.
 - **Staging first** for anything except security releases that are urgent. If there is no staging copy, say so in the log and update during the client's quietest hour.
 - **One change at a time** when something breaks, so you know which update caused it.
-- Commands that destroy or overwrite data need the user's explicit yes before they run on production: `wp db reset`, `wp db import`, `wp site empty`, `wp plugin delete`, `wp theme delete`, and `wp search-replace` without `--dry-run`.
+- **Production needs a yes.** Before the first command that changes production (updates, rollbacks, maintenance mode, activating or deactivating plugins), show the user the list of changes and versions and wait for an explicit yes. Read-only commands (`list`, `check-update`, `verify-checksums`, `status`) need no approval.
+- Commands that destroy or overwrite data need their own explicit yes each time on production, even after the general yes: `wp db reset`, `wp db import`, `wp site empty`, `wp plugin delete`, `wp theme delete`, any `--force` reinstall or downgrade, and `wp search-replace` without `--dry-run`.
 - Run every `wp search-replace` with `--dry-run` first and read the counts.
 - Before restoring a database on a live shop or a site with forms, warn the user that orders, entries and comments made after the backup will be lost, and export them first.
 - Never edit third-party plugin or parent theme files to "fix" something. They are overwritten on the next update.
@@ -89,11 +90,21 @@ Then by eye: home page, a page built with the page builder, the main form (submi
 
 ## Step 5: production
 
-Repeat Steps 2 to 4 on production, with the same versions that passed on staging. Then write the log.
+Ask for the user's yes first (see Safety rules). Then repeat Steps 2 to 4 on production with the same versions that passed on staging, not whatever is newest now. `--all` installs the latest release, which may have come out after the staging test, so on production update each item to its tested version:
+
+```sh
+wp plugin update woocommerce --version=<tested version>
+wp theme update <theme-slug> --version=<tested version>
+wp core update --version=<tested version>
+```
+
+Then write the log.
 
 ## When something breaks
 
 See [references/conflicts-and-rollback.md](references/conflicts-and-rollback.md). Short version:
+
+On production, each of these needs the user's yes first.
 
 ```sh
 wp plugin install some-plugin --version=1.2.3 --force   # roll one plugin back to the last good version

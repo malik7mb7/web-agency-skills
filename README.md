@@ -190,8 +190,8 @@ Options: `--top <n>` sets how many audits to list, and `--json` prints machine-r
 ## Safety notes
 
 - **No secrets in handover packs.** `client-handover` never asks for, writes or stores a password, PIN, recovery code, API key or token. It records only where each credential is kept, for example a password manager item. It runs a secret check on the finished file.
-- **Read-only scripts.** `launch-check.mjs` makes only GET requests to the site you name, plus a TLS connection to read the certificate. `summarize.mjs` reads one local file and makes no network requests. Neither script sends data anywhere else.
-- **No changes to production without your yes.** `wordpress-maintenance` takes and checks a backup first, works on staging first, and never runs destructive WP-CLI commands on production without your explicit approval.
+- **Read-only scripts.** `launch-check.mjs` makes only GET requests to the site you name and to the hosts it redirects to, plus a TLS connection to read the certificate. It does not fetch a sitemap that robots.txt lists on another host. `summarize.mjs` reads one local file and makes no network requests. Neither script sends data anywhere else.
+- **No changes to production without your yes.** `wordpress-maintenance` takes and checks a backup first, works on staging first, and shows you the list of changes before it touches production. Destructive commands such as a database import need a separate yes each time. `site-launch-check` asks before it submits a test form, and never makes a payment or switches a payment gateway mode.
 - **No invented numbers.** `monthly-report` uses only the numbers you give it. `speed-check` and `accessibility-quick-check` report measured values only.
 - **Honest limits.** `accessibility-quick-check` is a quick check, not a full audit. It never claims that a site conforms to WCAG. `site-launch-check` flags missing legal pages but does not write legal text.
 

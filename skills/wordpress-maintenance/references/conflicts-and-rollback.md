@@ -32,6 +32,8 @@ Without staging, use the Health Check & Troubleshooting plugin: its troubleshoot
 
 ## Rolling back
 
+On production, every command in this table needs the user's explicit yes before it runs.
+
 | What | Command | Note |
 |---|---|---|
 | One plugin from WordPress.org | `wp plugin install plugin-slug --version=1.2.3 --force` | Take the version from your log (Step 1). |

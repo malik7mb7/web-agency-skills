@@ -36,7 +36,7 @@ WordPress site for <CLIENT NAME>. Production: <PRODUCTION URL>. Staging: <STAGIN
 - Never commit `wp-config.php`, `.env`, database dumps, or `wp-content/uploads/`.
 - Never put passwords, API keys or tokens in code or in this file. Read them from environment variables or `wp-config.php` constants that are not committed.
 - Database changes go in code (activation hooks or an upgrade routine), not by hand.
-- `wp search-replace` always runs with `--dry-run` first.
+- `wp search-replace` always runs with `--dry-run` first, after a database backup, and with `--skip-columns=guid`.
 - Do not install new plugins without asking. Every plugin is a cost and a security risk for the client.
 
 ## Deploy

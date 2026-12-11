@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // launch-check: automated pre-launch checks for one website URL.
-// Zero dependencies. Node.js 22+. Makes a few GET requests to the site and nothing else.
+// Zero dependencies. Node.js 22+. Makes a few GET requests to the site (and to the hosts it
+// redirects to) plus one TLS connection, and nothing else.
 //
 // Usage: node launch-check.mjs <url> [--json] [--timeout 15000]
 // Exit codes: 0 no failures, 1 at least one FAIL, 2 bad input or the site could not be reached.
@@ -199,7 +200,7 @@ export function analyzeHtml(html, pageUrl) {
     const unique = [...new Set(insecure)];
     add("mixed-content", "No mixed content", unique.length ? "FAIL" : "PASS",
       unique.length ? `${unique.length} http:// resource(s): ${unique.slice(0, 3).join(", ")}` : "all resources load over HTTPS",
-      "Load these resources over https:// (on WordPress: wp search-replace 'http://domain' 'https://domain' --all-tables --dry-run, then without --dry-run).");
+      "Load these resources over https://. On WordPress, take a database backup, run wp search-replace 'http://domain' 'https://domain' --all-tables --precise --skip-columns=guid --dry-run, read the counts, and run it without --dry-run only after the site owner says yes.");
   }
 
   const live = stripComments(html);
@@ -442,7 +443,18 @@ export async function runChecks(input, options = {}) {
       "Add a robots.txt that allows crawling and lists the sitemap.");
   }
 
-  const candidates = [...robots.sitemaps, ...["/sitemap.xml", "/sitemap_index.xml", "/wp-sitemap.xml"].map((p) => new URL(p, finalUrl).href)];
+  // Only fetch sitemaps on the site's own hosts: robots.txt is written by the site, and the
+  // script must not be pointed at other machines by it.
+  const ownHosts = new Set([start.host, finalUrl.host]);
+  const listed = [];
+  const otherHostSitemaps = [];
+  for (const s of robots.sitemaps) {
+    let u;
+    try { u = new URL(s, finalUrl); } catch { continue; }
+    if (["http:", "https:"].includes(u.protocol) && ownHosts.has(u.host)) listed.push(u.href);
+    else otherHostSitemaps.push(s);
+  }
+  const candidates = [...listed, ...["/sitemap.xml", "/sitemap_index.xml", "/wp-sitemap.xml"].map((p) => new URL(p, finalUrl).href)];
   let sitemap = null;
   for (const url of [...new Set(candidates)]) {
     try {
@@ -452,7 +464,10 @@ export async function runChecks(input, options = {}) {
       if (/<(urlset|sitemapindex)\b/i.test(xml)) { sitemap = { url, xml }; break; }
     } catch { /* try the next candidate */ }
   }
-  if (!sitemap) {
+  if (!sitemap && otherHostSitemaps.length) {
+    add("sitemap", "XML sitemap", "MANUAL", `robots.txt lists a sitemap on another host (not fetched): ${otherHostSitemaps.slice(0, 3).join(", ")}`,
+      "Open that sitemap by hand. If it is a staging or old host, list a sitemap on the live domain instead.");
+  } else if (!sitemap) {
     add("sitemap", "XML sitemap", "WARN", "no sitemap found in robots.txt, /sitemap.xml, /sitemap_index.xml or /wp-sitemap.xml",
       "Publish an XML sitemap and add a Sitemap: line to robots.txt.");
   } else {

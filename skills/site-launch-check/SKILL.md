@@ -23,10 +23,10 @@ Ask for anything missing before you start:
 
 ## Step 1: run the automated checks
 
-Run the bundled script from the skill folder. It needs only Node.js 22+ and makes a few GET requests to the site:
+Run the bundled script. Its path is relative to the folder that holds this SKILL.md, not to the user's project, so give the full path (for example `.claude/skills/site-launch-check/scripts/launch-check.mjs` or `.agents/skills/site-launch-check/scripts/launch-check.mjs`). It needs only Node.js 22+ and makes a few GET requests to the site and the hosts it redirects to:
 
 ```sh
-node scripts/launch-check.mjs https://example.com
+node <skill folder>/scripts/launch-check.mjs https://example.com
 ```
 
 Add `--json` for machine-readable output. The script exits with code 1 when any check fails (an untrusted certificate counts as a FAIL), 2 on bad input or when the site cannot be reached, and 0 otherwise. It checks:
@@ -48,7 +48,8 @@ Work through [references/launch-checklist.md](references/launch-checklist.md). I
 
 Rules:
 
-- **Forms:** submit every form once with a test message that says it is a test. Confirm the email arrived, was not in spam, and that the reply-to is the visitor's address. If you cannot submit, mark MANUAL and say exactly what the user must do.
+- **Forms:** a test submission sends real email and can create real records (leads, newsletter sign-ups, bookings, orders). List the forms you plan to submit and get the user's yes first. Then submit each one once with a test message that says it is a test. Confirm the email arrived, was not in spam, and that the reply-to is the visitor's address. Never place a real payment, and never switch a payment gateway between live and test mode yourself; on shops, the user or the client does the test order. If you cannot submit, mark MANUAL and say exactly what the user must do.
+- **Read only otherwise.** This check does not change the site. Report fixes; do not apply them unless the user asks.
 - **Legal pages:** check that a privacy policy exists and is linked from every page footer. Flag missing terms, cookie policy or imprint (required in Germany and Austria) as WARN. Do not write legal text or give legal advice; tell the user to have the client or their lawyer approve it.
 - **Staging leftovers:** search the HTML of the main pages for `lorem ipsum`, `staging.`, `dev.`, `localhost`, `test@`, and the staging domain.
 - **WordPress:** run `wp option get blog_public` (must be `1`), `wp user list --field=user_login` (no `admin` or `test` users), and check that `WP_DEBUG` is `false` with `wp config get WP_DEBUG`.

@@ -12,7 +12,7 @@ Mark each line PASS, FAIL, WARN or MANUAL, with evidence. FAIL items block launc
 | The site sends mail through SMTP or an email API, not PHP `mail()` | WARN only: PHP mail often lands in spam |
 | CAPTCHA or spam protection is on | WARN only |
 | Form entries are not stored forever without a reason | WARN: tell the client how long entries are kept |
-| WooCommerce: a test order goes through with the gateway in test mode, then test mode is switched off | test mode still on at launch |
+| WooCommerce: a test order went through with the gateway in test mode (on staging, or by the client before launch), and the live gateway is now in live mode. Ask the user; do not switch gateway modes or pay yourself | test mode still on at launch |
 
 ## Content and staging leftovers
 

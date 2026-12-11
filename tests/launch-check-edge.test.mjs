@@ -185,6 +185,37 @@ test("robots.txt evidence names the blocking rule once", async () => {
   assert.equal(r["robots-txt"].evidence, '"Disallow: /*" for User-agent: *');
 });
 
+test("a sitemap that robots.txt lists on another host is not fetched", async () => {
+  const seen = [];
+  const routes = fakeFetch({
+    "https://site.test/": { body: PAGE("") },
+    "https://site.test/robots.txt": { body: "User-agent: *\nDisallow:\nSitemap: http://10.0.0.5/internal.xml\n", headers: { "content-type": "text/plain" } },
+    "http://10.0.0.5/internal.xml": { body: "<urlset></urlset>" },
+  });
+  const fetch = (url) => { seen.push(url); return routes(url); };
+  const r = byId((await runChecks("https://site.test/", { fetch, tls: okTls, missingPath: "/nope" })).results);
+  assert.deepEqual([...new Set(seen.map((u) => new URL(u).host))], ["site.test"]);
+  assert.equal(r.sitemap.result, "MANUAL");
+  assert.match(r.sitemap.evidence, /10\.0\.0\.5/);
+
+  const same = fakeFetch({
+    "https://site.test/": { body: PAGE("") },
+    "https://site.test/robots.txt": { body: "User-agent: *\nDisallow:\nSitemap: /maps/index.xml\n", headers: { "content-type": "text/plain" } },
+    "https://site.test/maps/index.xml": { body: "<sitemapindex></sitemapindex>" },
+  });
+  const r2 = byId((await runChecks("https://site.test/", { fetch: same, tls: okTls, missingPath: "/nope" })).results);
+  assert.equal(r2.sitemap.result, "PASS");
+  assert.equal(r2.sitemap.evidence, "https://site.test/maps/index.xml");
+});
+
+test("the mixed-content fix asks for a backup, a dry run, guid skipped and the owner's yes", () => {
+  const fix = byId(analyzeHtml(PAGE('<script src="http://cdn.test/x.js"></script>'), "https://site.test/"))["mixed-content"].fix;
+  assert.match(fix, /backup/);
+  assert.match(fix, /--skip-columns=guid/);
+  assert.match(fix, /--dry-run/);
+  assert.match(fix, /owner says yes/);
+});
+
 test("more than ten redirects is reported as unreachable (exit 2)", async () => {
   const loop = fakeFetch({ "https://site.test/": { status: 302, headers: { location: "/" } } });
   const lines = [];
