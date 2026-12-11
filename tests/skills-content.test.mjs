@@ -67,7 +67,7 @@ test("Arabic/RTL rules keep the facts that matter", () => {
   const rules = read("skills/arabic-rtl-qa/references/rtl-rules.md");
   assert.match(rules, /No letter spacing on Arabic/);
   assert.match(rules, /No italic/);
-  assert.match(rules, /`0100 555 6 962\+`/);
+  assert.match(rules, /`0100 000 6 962\+`/);
   assert.match(rules, /U\+2068/);
   assert.match(rules, /Play, pause, fast-forward, rewind/);
   const snippets = read("skills/arabic-rtl-qa/references/fix-snippets.md");
@@ -77,7 +77,7 @@ test("Arabic/RTL rules keep the facts that matter", () => {
 
 test("documented bidi facts: phone numbers isolated, date separators described correctly", () => {
   const snippets = read("skills/arabic-rtl-qa/references/fix-snippets.md");
-  assert.match(snippets, /<a href="tel:\+96265550100" dir="ltr">\+962 6 555 0100<\/a>/);
+  assert.match(snippets, /<a href="tel:\+96260000100" dir="ltr">\+962 6 000 0100<\/a>/);
   const rules = read("skills/arabic-rtl-qa/references/rtl-rules.md");
   // UAX #9: W2 turns digits after an Arabic letter into Arabic numbers (AN); W4 keeps a common
   // separator (/ , . :) between two ANs, but a hyphen (ES) is not kept, so the parts reorder.

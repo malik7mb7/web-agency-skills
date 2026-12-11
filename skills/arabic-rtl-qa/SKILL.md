@@ -57,7 +57,7 @@ Market: Jordan. Digits: Western (0-9), as the client asked.
 
 | # | Result | Area | Where | Issue | Fix |
 |---|---|---|---|---|---|
-| 1 | FAIL | Mixed text | Footer phone | "+962 6 555 0100" shows as "0100 555 6 962+" | Wrap in `<bdi dir="ltr">` or `<span dir="ltr">`, and use `<a href="tel:+96265550100">` |
+| 1 | FAIL | Mixed text | Footer phone | "+962 6 000 0100" shows as "0100 000 6 962+" | Wrap in `<bdi dir="ltr">` or `<span dir="ltr">`, and use `<a href="tel:+96260000100">` |
 | 2 | FAIL | Typography | Headings | `letter-spacing: 2px` breaks the joins between Arabic letters | Set `letter-spacing: normal` for `:lang(ar)` |
 | 3 | PASS | Markup | All pages | `<html lang="ar" dir="rtl">` | |
 

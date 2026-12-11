@@ -12,7 +12,7 @@
 ## Phone, email, URL, code inside Arabic text
 
 ```html
-<p>اتصل بنا على <a href="tel:+96265550100" dir="ltr">+962 6 555 0100</a></p>
+<p>اتصل بنا على <a href="tel:+96260000100" dir="ltr">+962 6 000 0100</a></p>
 <p>البريد: <a href="mailto:info@example.com" dir="ltr">info@example.com</a></p>
 <p>رقم الطلب: <bdi>WC-10482</bdi></p>
 <p>كتب <bdi>Sarah_92</bdi> تعليقاً.</p>

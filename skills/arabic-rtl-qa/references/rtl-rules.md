@@ -15,7 +15,7 @@ The facts behind the checklist. When a fix you find elsewhere contradicts these,
 - Digits are always displayed left to right, even in Arabic text. The browser does this. Never reverse digits by hand.
 - Brackets and similar paired characters are mirrored automatically in RTL text. Do not swap `(` and `)` by hand.
 - Spaces and punctuation such as `+` and `!` between runs take the direction of the paragraph. Numbers count as right-to-left for the characters around them. Separators inside a number behave differently: `/`, `,`, `.` and `:` between two digits keep the number in one piece, while `-` only does so when no Arabic letter comes before the number. This is why, in an RTL paragraph:
-  - `+962 6 555 0100` displays as `0100 555 6 962+` (each number group becomes its own run, ordered right to left),
+  - `+962 6 000 0100` displays as `0100 000 6 962+` (each number group becomes its own run, ordered right to left),
   - an English sentence like `Hello!` displays as `!Hello`,
   - `10/12/2026` stays as written, but `10-12-2026` after Arabic text (for example `التاريخ 10-12-2026`) displays as `2026-12-10`.
   Isolating the snippet with `dir="ltr"` or `<bdi>` fixes all three.

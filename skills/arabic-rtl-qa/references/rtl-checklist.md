@@ -27,7 +27,7 @@ Mark each line PASS, FAIL, WARN or MANUAL. FAIL means a native reader sees broke
 
 ## Mixed-direction text
 
-- [ ] Phone numbers display in the right order (`+962 6 555 0100`, not `0100 555 6 962+`) and use `tel:` links.
+- [ ] Phone numbers display in the right order (`+962 6 000 0100`, not `0100 000 6 962+`) and use `tel:` links.
 - [ ] Emails, URLs, usernames, product codes and SKUs display correctly inside Arabic sentences.
 - [ ] Prices with currency symbols read correctly (`25 د.أ` or `JOD 25`, consistently).
 - [ ] English brand names inside Arabic text keep trailing punctuation on the correct side.
